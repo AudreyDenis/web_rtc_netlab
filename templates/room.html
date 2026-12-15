@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALLE {{ room_id }} // WEBRTC NETLAB</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-tag">
+            <span class="brand-square"></span>
+            <span>NETLAB // CANAL: {{ room_id }}</span>
+        </div>
+        <div>OPÉRATEUR: {{ user_email }} | ÉTAT SIG: <span id="ws-status" style="color: var(--accent-amber);">INIT</span></div>
+    </header>
+
+    <div class="room-grid">
+        <!-- ZONE VIDÉO & CONTRÔLES -->
+        <section class="stage-area">
+            <div class="videos-container">
+                <div class="video-frame">
+                    <div class="frame-label">FLUX LOCAL // {{ user_email }}</div>
+                    <video id="local-video" autoplay playsinline muted></video>
+                </div>
+                <div class="video-frame">
+                    <div class="frame-label" id="remote-label">FLUX DISTANT // EN ATTENTE DU PAIR...</div>
+                    <video id="remote-video" autoplay playsinline></video>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <div class="controls-group">
+                    <button id="btn-toggle-mic" class="btn">MICRO : ON</button>
+                    <button id="btn-toggle-cam" class="btn">CAMÉRA : ON</button>
+                    <button id="btn-copy-invite" class="btn" data-url="{{ invite_url }}">COPIER LIEN INVITÉ</button>
+                </div>
+
+                <div class="controls-group">
+                    <label for="ice-policy-select" style="margin: 0; font-size: 11px;">POLITIQUE NAT/ICE :</label>
+                    <select id="ice-policy-select" style="width: auto; margin: 0; padding: 8px 10px; font-size: 12px;">
+                        <option value="all">AUTO (LOCAL + STUN + TURN)</option>
+                        <option value="stun_only">P2P STRICT (STUN SEUL - SANS TURN)</option>
+                        <option value="relay">PARE-FEU STRICT (FORCER RELAIS TURN)</option>
+                    </select>
+                    <button id="btn-renegotiate" class="btn btn-primary">TESTER ROUTE</button>
+                    <a href="/" class="btn btn-danger">QUITTER</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANNEAU DE TÉLÉMÉTRIE ACADÉMIQUE (PROJET 5) -->
+        <aside class="telemetry-panel">
+            <div class="panel-section">
+                <div class="section-title">01 // ROUTE ACTIVE &amp; TRAVERSÉE NAT</div>
+                <div style="margin-bottom: 10px;">
+                    MODE ÉTABLI : <span id="active-route-badge" class="badge-route">EN ATTENTE</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">ÉTAT ICE</div>
+                        <div class="metric-value" id="stat-ice-state">new</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">LATENCE (RTT)</div>
+                        <div class="metric-value" id="stat-rtt">-- ms</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">CANDIDAT LOCAL</div>
+                        <div class="metric-value" id="stat-local-type" style="font-size: 12px;">--</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">CANDIDAT DISTANT</div>
+                        <div class="metric-value" id="stat-remote-type" style="font-size: 12px;">--</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">PROTOCOLE TRANSPORT</div>
+                        <div class="metric-value" id="stat-protocol">--</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">DÉBIT VIDÉO ENTRANT</div>
+                        <div class="metric-value" id="stat-bitrate">0 kbps</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <div class="section-title">02 // COMPTEUR DE CANDIDATS DÉCOUVERTS</div>
+                <div class="metrics-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                    <div class="metric-box">
+                        <div class="metric-label">HOST (LAN)</div>
+                        <div class="metric-value" id="count-host" style="color: var(--accent-green);">0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">SRFLX (STUN)</div>
+                        <div class="metric-value" id="count-srflx" style="color: var(--accent-amber);">0</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">RELAY (TURN)</div>
+                        <div class="metric-value" id="count-relay" style="color: #ff8fa3;">0</div>
+                    </div>
+                </div>
+                <button id="btn-export-json" class="btn" style="width: 100%; margin-top: 10px; font-size: 11px;">
+                    [ &darr; ] EXPORTER RAPPORT EXPÉRIMENTAL (.JSON)
+                </button>
+            </div>
+
+            <div class="panel-section" style="border-bottom: none; padding-bottom: 6px;">
+                <div class="section-title" style="margin-bottom: 0;">03 // JOURNAL DE NÉGOCIATION ICE / SDP</div>
+            </div>
+            <div id="ice-log-terminal" class="log-terminal"></div>
+        </aside>
+    </div>
+
+    <script>
+        window.NETLAB_CONFIG = {
+            roomId: {{ room_id | tojson }},
+            userEmail: {{ user_email | tojson }},
+            token: {{ token | tojson }},
+            iceServers: {{ ice_servers | tojson }}
+        };
+    </script>
+    <script src="/static/js/analytics.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/webrtc.js"></script>
+</body>
+</html>

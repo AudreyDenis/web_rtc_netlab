@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCÈS CANAL {{ room_id }} // WEBRTC NETLAB</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-tag">
+            <span class="brand-square"></span>
+            <span>WEBRTC // NETLAB</span>
+        </div>
+        <div>CANAL CIBLE : {{ room_id }}</div>
+    </header>
+
+    <main class="center-wrap">
+        <div class="brutal-card">
+            <div class="card-header-strip">AUTHENTIFICATION SANS ÉTAT // MAGIC LINK JWT</div>
+            <h2>Vérification d'accès</h2>
+            <p>
+                Vous avez été invité à rejoindre le canal expérimental <strong>{{ room_id }}</strong>. Saisissez votre adresse e-mail pour recevoir votre jeton d'accès signé (valide 30 min).
+            </p>
+
+            <form id="invite-form">
+                <label for="guest-email">Votre adresse e-mail</label>
+                <input type="email" id="guest-email" name="email" placeholder="invite@domaine.com" required>
+                <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">
+                    ENVOYER LE LIEN D'ACCÈS PAR E-MAIL
+                </button>
+            </form>
+
+            <div id="invite-feedback" class="result-box" style="display: none;"></div>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById('invite-form');
+        const feedback = document.getElementById('invite-feedback');
+        const btn = document.getElementById('submit-btn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            btn.disabled = true;
+            btn.textContent = 'TRANSMISSION EN COURS...';
+
+            const formData = new FormData(form);
+            const res = await fetch('/api/invite/{{ room_id }}', { method: 'POST', body: formData });
+            const data = await res.json();
+
+            feedback.style.display = 'block';
+            if (data.sent) {
+                feedback.innerHTML = `<strong style="color: var(--accent-green);">[OK] E-MAIL TRANSMIS.</strong><br>${data.message} Vérifiez votre boîte de réception (et vos courriers indésirables).`;
+            } else {
+                feedback.innerHTML = `
+                    <strong style="color: var(--accent-amber);">[MODE SECOURS / DEV]</strong><br>
+                    ${data.message}<br><br>
+                    <a href="${data.preview_link}" class="btn btn-primary" style="width: 100%;">
+                        REJOINDRE DIRECTEMENT L'APPEL &rarr;
+                    </a>
+                `;
+            }
+            btn.disabled = false;
+            btn.textContent = 'RENVOYER LE LIEN';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEBRTC // NETLAB — Console d'Initialisation</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-tag">
+            <span class="brand-square"></span>
+            <span>WEBRTC // NETLAB [ICE-STUN-TURN PROBE]</span>
+        </div>
+        <div>SYS.STATUS: ONLINE</div>
+    </header>
+
+    <main class="center-wrap">
+        <div class="brutal-card">
+            <div class="card-header-strip">UNITÉ 01 // CRÉATION DE CANAL P2P</div>
+            <h1>Initialiser une session</h1>
+            <p>
+                Déploie un salon d'appel vidéo chiffré couplé à une sonde d'inspection NAT &amp; Pare-feux en temps réel (analyse des candidats ICE <code>host</code>, <code>srflx</code> et <code>relay</code>).
+            </p>
+
+            <form id="create-room-form">
+                <label for="host_email">Adresse e-mail de l'opérateur (Hôte)</label>
+                <input type="email" id="host_email" name="host_email" placeholder="operateur@universite.org" required>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    [ + ] GÉNÉRER LE CANAL &amp; LIEN D'INVITATION
+                </button>
+            </form>
+
+            <div id="room-created-box" class="result-box" style="display: none;">
+                <div style="color: var(--accent-amber); font-weight: 700; margin-bottom: 8px;">
+                    CANAL INITIALISÉ : <span id="res-room-id"></span>
+                </div>
+                <div>1. Partagez ce portail d'invitation à votre pair distant :</div>
+                <div class="copy-row">
+                    <input type="text" id="res-invite-url" readonly>
+                    <button type="button" id="copy-invite-btn" class="btn">COPIER</button>
+                </div>
+                <div style="margin-top: 16px;">
+                    <a id="res-host-link" href="#" class="btn btn-primary" style="width: 100%;">
+                        ENTRER DANS LA SALLE DE CONTRÔLE &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const form = document.getElementById('create-room-form');
+        const box = document.getElementById('room-created-box');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(form);
+            const res = await fetch('/api/rooms', { method: 'POST', body: formData });
+            const data = await res.json();
+
+            document.getElementById('res-room-id').textContent = data.room_id;
+            document.getElementById('res-invite-url').value = data.invite_url;
+            document.getElementById('res-host-link').href = data.host_room_url;
+            box.style.display = 'block';
+        });
+
+        document.getElementById('copy-invite-btn').addEventListener('click', () => {
+            const input = document.getElementById('res-invite-url');
+            navigator.clipboard.writeText(input.value);
+            document.getElementById('copy-invite-btn').textContent = 'COPIÉ !';
+        });
+    </script>
+</body>
+</html>
