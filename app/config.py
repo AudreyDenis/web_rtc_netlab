@@ -10,8 +10,8 @@ class Settings:
     TOKEN_EXPIRE_MINUTES: int = 30
 
     # Service d'envoi d'e-mails 
-    RESEND_API_KEY: str = os.getenv("RESEND_API_KEY", "")
-    MAIL_FROM: str = os.getenv("MAIL_FROM", "audrey-webrtc-lab@resend.cfi.ciras")
+    BREVO_API_KEY: str = os.getenv("BREVO_API_KEY", "")
+    MAIL_FROM: str = os.getenv("MAIL_FROM", "")
 
     # Serveur TURN
     TURN_URL: str = os.getenv("TURN_URL", "")

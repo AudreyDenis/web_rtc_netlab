@@ -2,27 +2,25 @@ import httpx
 from app.config import settings
 
 async def send_magic_link_email(to_email: str, room_id: str, magic_link: str) -> dict:
-    # Toujours afficher dans les logs serveur (idéal pour tester en local ou en démo de secours)
     print("\n" + "=" * 65)
     print(f"[MAGIC LINK GÉNÉRÉ] Salon : {room_id} | Destinataire : {to_email}")
     print(f"Lien direct : {magic_link}")
     print("=" * 65 + "\n")
 
-    # Si aucune clé API réelle n'est configurée, on passe en mode simulation propre
-    if not settings.RESEND_API_KEY or settings.RESEND_API_KEY.startswith("re_xxx"):
+    if not settings.BREVO_API_KEY or not settings.MAIL_FROM:
         return {
             "sent": False,
             "dev_mode": True,
-            "message": "Mode développement actif (clé RESEND_API_KEY non configurée). Le lien a été affiché dans le terminal.",
+            "message": "Clé BREVO_API_KEY ou MAIL_FROM manquante. Utilisez le lien de secours.",
             "preview_link": magic_link,
         }
 
     html_content = f"""
-    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-        <h2 style="color: #111827; margin-top: 0;">Rejoindre la session WebRTC NetLab</h2>
-        <p style="color: #4b5563;">Votre lien d'accès sécurisé pour le salon <strong>{room_id}</strong> est prêt (valable 30 minutes) :</p>
+    <div style="font-family: Arial, sans-serif; max-width: 520px; margin: auto; padding: 24px; border: 2px solid #111210;">
+        <h2 style="color: #111210; margin-top: 0;">Accès session WebRTC NetLab</h2>
+        <p style="color: #374151;">Votre lien d'accès sécurisé pour le salon <strong>{room_id}</strong> est prêt (valable 30 minutes) :</p>
         <p style="margin: 28px 0;">
-            <a href="{magic_link}" style="background-color: #2563eb; color: #ffffff; padding: 12px 22px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+            <a href="{magic_link}" style="background-color: #ff9f1c; color: #111210; padding: 12px 22px; text-decoration: none; font-weight: bold; border: 2px solid #111210;">
                 Entrer dans l'appel vidéo
             </a>
         </p>
@@ -32,20 +30,25 @@ async def send_magic_link_email(to_email: str, room_id: str, magic_link: str) ->
 
     async with httpx.AsyncClient(timeout=10.0) as client:
         response = await client.post(
-            "https://api.resend.com/emails",
+            "https://api.brevo.com/v3/smtp/email",
             headers={
-                "Authorization": f"Bearer {settings.RESEND_API_KEY}",
+                "api-key": settings.BREVO_API_KEY,
                 "Content-Type": "application/json",
+                "Accept": "application/json",
             },
             json={
-                "from": settings.MAIL_FROM,
-                "to": [to_email],
+                "sender": {
+                    "name": "WebRTC NetLab",
+                    "email": settings.MAIL_FROM,
+                },
+                "to": [{"email": to_email}],
                 "subject": f"Accès appel vidéo - Salon {room_id}",
-                "html": html_content,
+                "htmlContent": html_content,
             },
         )
 
     if response.status_code >= 400:
+        print(f"[ERREUR BREVO {response.status_code}] {response.text}")
         return {
             "sent": False,
             "dev_mode": False,
