@@ -5,6 +5,8 @@ window.NetLabUI = (() => {
         const copyBtn = document.getElementById('btn-copy-invite');
         const exportBtn = document.getElementById('btn-export-json');
         const renegBtn = document.getElementById('btn-renegotiate');
+        const panelBtn = document.getElementById('btn-toggle-panel');
+        const roomGrid = document.querySelector('.room-grid');
 
         micBtn.addEventListener('click', () => {
             const stream = getLocalStream();
@@ -41,6 +43,13 @@ window.NetLabUI = (() => {
             const policy = document.getElementById('ice-policy-select').value;
             onPolicyTest(policy);
         });
+
+        if (panelBtn && roomGrid) {
+            panelBtn.addEventListener('click', () => {
+                const collapsed = roomGrid.classList.toggle('panel-collapsed');
+                panelBtn.textContent = collapsed ? 'Afficher sonde' : 'Masquer sonde';
+            });
+        }
     }
 
     return { bindControls };
